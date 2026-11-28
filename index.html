@@ -144,13 +144,19 @@ input:focus{border-color:#25d366}
 
   <aside class="sidebar">
 
-    <div id="topUser">
-      <div>
-        <b>CHATGO</b>
-        <div id="myEmail" class="muted"></div>
-      </div>
-      <button onclick="logout()">Quitter</button>
+   <div id="topUser">
+  <div>
+    <b>CHATGO</b>
+    <div id="myEmail" class="muted"></div>
+    <div>
+      <img id="myAvatar" src="" alt="Photo de profil"
+           style="width:55px;height:55px;border-radius:50%;object-fit:cover;display:none;">
+      <input type="file" id="avatarFile" accept="image/*">
+      <button onclick="uploadAvatar()">Changer ma photo</button>
     </div>
+  </div>
+  <button onclick="logout()">Quitter</button>
+</div>
 
     <div class="section">
       <h3>👥 Personnes</h3>
