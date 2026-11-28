@@ -302,6 +302,19 @@ async function openApp(user){
   $("app").classList.remove("hidden");
   $("myEmail").textContent = user.email || "Connecté";
 
+  const { data: profile, error } = await db
+    .from("profiles")
+    .select("avatar_url")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if(!error && profile && profile.avatar_url){
+    $("myAvatar").src = profile.avatar_url;
+    $("myAvatar").style.display = "block";
+  } else {
+    $("myAvatar").style.display = "none";
+  }
+
   await loadUsers();
   await loadConversations();
 }
