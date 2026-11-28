@@ -1,1 +1,210 @@
-sb_publishable_mOOG8k3NRgOnLZyrM2qOFw_zNj4trbZ
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHATGO</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;background:#0b141a;color:white;
+  font-family:Arial,sans-serif;
+}
+header{
+  background:#182229;padding:20px;
+  color:#25d366;font-size:26px;font-weight:bold;
+}
+.container{max-width:480px;margin:auto;padding:20px}
+.card{
+  background:#182229;padding:22px;border-radius:18px;
+  margin-top:20px;
+}
+h2{margin-top:0}
+input{
+  width:100%;padding:14px;margin:9px 0;
+  border:0;border-radius:10px;
+  background:#25343d;color:white;
+}
+button{
+  border:0;border-radius:10px;padding:14px;
+  background:#25d366;color:#102019;
+  font-weight:bold;cursor:pointer;
+}
+.full{width:100%;margin-top:10px}
+.secondary{background:#25343d;color:white}
+.small{color:#9aabb5;font-size:14px}
+.hidden{display:none}
+.contact{
+  display:flex;align-items:center;padding:14px 0;
+  border-bottom:1px solid #25343d;
+}
+.avatar{
+  width:48px;height:48px;border-radius:50%;
+  background:#25343d;display:flex;align-items:center;
+  justify-content:center;font-size:24px;margin-right:12px;
+}
+#status{margin-top:15px;color:#25d366}
+</style>
+</head>
+
+<body>
+
+<header>CHATGO 💬</header>
+
+<div class="container">
+
+<!-- AUTHENTIFICATION -->
+<div id="auth" class="card">
+  <h2 id="authTitle">Bienvenue sur CHATGO</h2>
+  <p class="small">Connecte-toi ou crée ton compte.</p>
+
+  <input id="email" type="email" placeholder="Adresse e-mail">
+  <input id="password" type="password" placeholder="Mot de passe (6 caractères minimum)">
+
+  <button id="authButton" class="full" onclick="authenticate()">
+    Se connecter
+  </button>
+
+  <button id="switchButton" class="full secondary" onclick="switchMode()">
+    Créer un compte
+  </button>
+
+  <p id="status"></p>
+</div>
+
+<!-- APPLICATION -->
+<div id="app" class="hidden">
+
+  <div class="card">
+    <h2>Bonjour 👋</h2>
+    <p id="userEmail" class="small"></p>
+    <button class="secondary" onclick="logout()">Déconnexion</button>
+  </div>
+
+  <div class="card">
+    <h2>Mes conversations</h2>
+
+    <div class="contact">
+      <div class="avatar">👨🏽</div>
+      <div>
+        <b>Jean</b>
+        <p class="small">Bienvenue dans CHATGO !</p>
+      </div>
+    </div>
+
+    <div class="contact">
+      <div class="avatar">👩🏽</div>
+      <div>
+        <b>Marie</b>
+        <p class="small">Ta messagerie est prête.</p>
+      </div>
+    </div>
+
+    <p class="small">
+      Les conversations seront connectées dans la prochaine étape.
+    </p>
+  </div>
+
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://gbfdbscoejsgnmnonuyq.supabase.co";
+
+// Remplace la valeur ci-dessous par TA publishable key sb_publishable_...
+const SUPABASE_KEY = "COLLE_TA_CLE_PUBLIQUE_ICI";
+
+const client = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let signupMode = false;
+
+function switchMode(){
+  signupMode = !signupMode;
+
+  document.getElementById("authTitle").textContent =
+    signupMode ? "Créer un compte CHATGO" : "Bienvenue sur CHATGO";
+
+  document.getElementById("authButton").textContent =
+    signupMode ? "S'inscrire" : "Se connecter";
+
+  document.getElementById("switchButton").textContent =
+    signupMode ? "J'ai déjà un compte" : "Créer un compte";
+
+  document.getElementById("status").textContent = "";
+}
+
+async function authenticate(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const status = document.getElementById("status");
+
+  if(!email || !password){
+    status.textContent = "Remplis les deux champs.";
+    return;
+  }
+
+  if(password.length < 6){
+    status.textContent = "Le mot de passe doit avoir au moins 6 caractères.";
+    return;
+  }
+
+  status.textContent = "Patiente...";
+
+  try{
+    if(signupMode){
+      const {data,error} = await client.auth.signUp({
+        email,
+        password
+      });
+
+      if(error) throw error;
+
+      if(data.session){
+        status.textContent = "Compte créé !";
+      }else{
+        status.textContent =
+          "Compte créé ! Vérifie ton e-mail pour confirmer ton inscription.";
+      }
+    }else{
+      const {data,error} = await client.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if(error) throw error;
+
+      showApp(data.user);
+    }
+  }catch(error){
+    status.textContent = error.message;
+  }
+}
+
+function showApp(user){
+  document.getElementById("auth").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.getElementById("userEmail").textContent = user.email;
+}
+
+async function logout(){
+  await client.auth.signOut();
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("auth").classList.remove("hidden");
+}
+
+client.auth.onAuthStateChange((event,session)=>{
+  if(session){
+    showApp(session.user);
+  }
+});
+</script>
+
+</body>
+</html>
