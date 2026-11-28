@@ -323,7 +323,57 @@ async function logout(){
   $("password").value="";
   say("Déconnecté.");
 }
+}
 
+async function uploadAvatar(){
+  const file = $("avatarFile").files[0];
+
+  if(!file){
+    say("Choisis une photo d'abord.");
+    return;
+  }
+
+  if(!file.type.startsWith("image/")){
+    say("Choisis un fichier image.");
+    return;
+  }
+
+  if(file.size > 3 * 1024 * 1024){
+    say("La photo doit faire moins de 3 Mo.");
+    return;
+  }
+
+  const extension = file.name.split(".").pop().toLowerCase();
+  const path = currentUser.id + "/avatar-" + Date.now() + "." + extension;
+
+  say("Envoi de la photo...");
+
+  const { error: uploadError } = await db.storage
+    .from("avatars")
+    .upload(path, file, { contentType: file.type });
+
+  if(uploadError){
+    say("Erreur : " + uploadError.message);
+    return;
+  }
+
+  const { data } = db.storage.from("avatars").getPublicUrl(path);
+  const avatarUrl = data.publicUrl;
+
+  const { error: updateError } = await db
+    .from("profiles")
+    .update({ avatar_url: avatarUrl })
+    .eq("id", currentUser.id);
+
+  if(updateError){
+    say("Erreur : " + updateError.message);
+    return;
+  }
+
+  $("myAvatar").src = avatarUrl;
+  $("myAvatar").style.display = "block";
+  say("Photo de profil mise à jour !");
+}
 async function loadUsers(){
   const {data,error}=await db
     .from("profiles")
