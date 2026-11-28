@@ -1,0 +1,21 @@
+{
+  "name": "CHATGO",
+  "short_name": "CHATGO",
+  "start_url": "/CHATGO/",
+  "scope": "/CHATGO/",
+  "display": "standalone",
+  "background_color": "#0b141a",
+  "theme_color": "#0b141a",
+  "icons": [
+    {
+      "src": "/CHATGO/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/CHATGO/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
